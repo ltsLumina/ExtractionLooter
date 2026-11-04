@@ -1,8 +1,8 @@
 {
 	"schemaVersion": 1,
-	"id": "modid",
+	"id": "extractionlooter",
 	"version": "${version}",
-	"name": "Example Mod",
+	"name": "ExtractionLooter",
 	"description": "This is an example description! Tell everyone what your mod is about!",
 	"authors": [
 		"Me!"
@@ -12,20 +12,20 @@
 		"sources": "https://github.com/FabricMC/fabric-example-mod"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/modid/icon.png",
+	"icon": "assets/extractionlooter/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.example.ExampleMod"
+			"com.extractionlooter.ExtractionLooter"
 		],
 		"client": [
-			"com.example.client.ExampleModClient"
+			"com.extractionlooter.client.ExtractionLooterClient"
 		]
 	},
 	"mixins": [
-		"modid.mixins.json",
+		"extractionlooter.mixins.json",
 		{
-			"config": "modid.client.mixins.json",
+			"config": "extractionlooter.client.mixins.json",
 			"environment": "client"
 		}
 	],
