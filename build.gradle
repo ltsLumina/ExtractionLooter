@@ -15,7 +15,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"extractionlooter" {
+		"extraction-looter" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

@@ -1,6 +1,6 @@
 {
 	"required": true,
-	"package": "com.extractionlooter.mixin",
+	"package": "com.lum.extractionlooter.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"ExampleMixin"

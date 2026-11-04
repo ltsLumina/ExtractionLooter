@@ -1,5 +1,6 @@
-package com.extractionlooter;
+package com.lum.extractionlooter;
 
+import com.lum.extractionlooter.mixin.ModItems;
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
@@ -8,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class ExtractionLooter implements ModInitializer {
-	public static final String MOD_ID = "extractionlooter";
+	public static final String MOD_ID = "extraction-looter";
 
 	// This logger is used to write text to the console and the log file.
 	// It is considered best practice to use your mod id as the logger's name.
@@ -22,6 +23,8 @@ public class ExtractionLooter implements ModInitializer {
 		// Proceed with mild caution.
 
 		LOGGER.info("Hello Fabric world!");
+
+		ModItems.initialize();
 	}
 
 	public static Identifier id(String path) {
