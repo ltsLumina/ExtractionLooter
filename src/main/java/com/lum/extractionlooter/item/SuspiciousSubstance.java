@@ -1,4 +1,4 @@
-package com.lum.extractionlooter;
+package com.lum.extractionlooter.item;
 
 import net.minecraft.world.item.Item;
 
