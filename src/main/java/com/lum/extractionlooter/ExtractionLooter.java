@@ -1,6 +1,5 @@
 package com.lum.extractionlooter;
 
-import com.lum.extractionlooter.mixin.ModItems;
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;

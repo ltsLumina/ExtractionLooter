@@ -20,6 +20,9 @@
 		],
 		"client": [
 			"com.lum.extractionlooter.client.ExtractionLooterClient"
+		],
+		"fabric-datagen": [
+			"com.lum.extractionlooter.datagen.ExtractionLooterDataGenerator"
 		]
 	},
 	"mixins": [
