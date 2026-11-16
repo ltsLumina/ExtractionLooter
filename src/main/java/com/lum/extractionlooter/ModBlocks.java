@@ -2,6 +2,8 @@ package com.lum.extractionlooter;
 
 import java.util.function.Function;
 
+import com.lum.extractionlooter.block.CounterBlock;
+import com.lum.extractionlooter.block.LootableBlock;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -58,9 +60,22 @@ public class ModBlocks {
         );
     }
 
+    public static final Block COUNTER_BLOCK = register(
+            ModBlockItemIds.COUNTER_BLOCK,
+            CounterBlock::new,
+            BlockBehaviour.Properties.of()
+    );
+
+    public static final Block LOOTABLE_BLOCK = register(
+            ModBlockItemIds.LOOTABLE_BLOCK,
+            LootableBlock::new,
+            BlockBehaviour.Properties.of()
+    );
+
     public static void initialize(){
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register((creativeTab) -> {
             creativeTab.accept(ModBlocks.CONDENSED_DIRT.asItem());
+            creativeTab.accept(ModBlocks.LOOTABLE_BLOCK.asItem());
         });
     }
 }

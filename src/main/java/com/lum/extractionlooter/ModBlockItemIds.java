@@ -12,4 +12,6 @@ public class ModBlockItemIds {
     }
 
     public static final BlockItemId CONDENSED_DIRT = create("condensed_dirt");
+    public static final BlockItemId COUNTER_BLOCK = create("counter");
+    public static final BlockItemId LOOTABLE_BLOCK = create("lootable");
 }

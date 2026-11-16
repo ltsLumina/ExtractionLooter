@@ -25,6 +25,7 @@ public class ExtractionLooter implements ModInitializer {
 
 		ModItems.initialize();
 		ModBlocks.initialize();
+		ModBlockEntities.initialize(); // unsure if this is necessary
 	}
 
 	public static Identifier id(String path) {
