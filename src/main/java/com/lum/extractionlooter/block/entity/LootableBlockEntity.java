@@ -27,6 +27,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Random;
+
 public class LootableBlockEntity extends BlockEntity implements ImplementedContainer, MenuProvider {
     public static final int CONTAINER_SIZE = 3*3;
     public static final Item UNKNOWN_SLOT = Items.STAINED_GLASS_PANE.gray();
@@ -134,10 +136,13 @@ public class LootableBlockEntity extends BlockEntity implements ImplementedConta
     }
 
     public int getNextUniqueNumber() {
-        if (availableSlots.isEmpty()) {
-            return -1; // all numbers have been used
+        while (!availableSlots.isEmpty()) {
+            int slot = availableSlots.removeInt(availableSlots.size() - 1);
+            if (getItem(slot).is(UNKNOWN_SLOT)) {
+                return slot;
+            }
         }
-        return availableSlots.removeInt(availableSlots.size() - 1);
+        return -1; // no unrevealed slots left
     }
 
     /**
