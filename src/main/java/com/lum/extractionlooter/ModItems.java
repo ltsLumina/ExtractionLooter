@@ -26,7 +26,7 @@ public class ModItems {
     public static void initialize()
     {
         // Calling a method on a class statically initializes it if it hasn't been previously loaded - this means that all static fields are evaluated.
-        // This is what this dummy initialize method is for.
+        // That is what this dummy initialize method is for.
         // src: https://docs.fabricmc.net/develop/items/first-item
 
         // Get the event for modifying entries in the ingredients group.

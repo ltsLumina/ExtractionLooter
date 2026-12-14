@@ -70,6 +70,7 @@ public class ModBlocks {
             ModBlockItemIds.LOOTABLE_BLOCK,
             LootableBlock::new,
             BlockBehaviour.Properties.of()
+                    .sound(SoundType.WOOD)
                     .destroyTime(2.f)
                     .noLootTable() // doesn't drop anything
     );

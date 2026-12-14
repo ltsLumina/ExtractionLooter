@@ -22,7 +22,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:book",
-          "weight": 10
+          "weight": 5
         }
       ]
     }

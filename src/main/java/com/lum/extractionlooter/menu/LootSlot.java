@@ -13,7 +13,8 @@ public class LootSlot extends Slot {
 
     @Override
     public boolean mayPickup(Player player) {
-        return !this.getItem().is(LootableBlockEntity.UNKNOWN_SLOT);
+        return !this.getItem().is(LootableBlockEntity.UNKNOWN_SLOT)
+                && !this.getItem().is(LootableBlockEntity.HINT_SLOT);
     }
 
     @Override

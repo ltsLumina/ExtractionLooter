@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public class LootableBlock extends BaseEntityBlock {
 
@@ -37,7 +37,7 @@ public class LootableBlock extends BaseEntityBlock {
 
             for (int slot = 0; slot < lootableBlockEntity.getContainerSize(); slot++) {
                 ItemStack stack = lootableBlockEntity.getItem(slot);
-                if (!stack.isEmpty() && !stack.is(LootableBlockEntity.UNKNOWN_SLOT)) {
+                if (!stack.isEmpty() && (!stack.is(LootableBlockEntity.UNKNOWN_SLOT) && !stack.is(LootableBlockEntity.HINT_SLOT))) {
                     revealedItems.set(slot, stack.copy());
                 }
                 lootableBlockEntity.setItem(slot, ItemStack.EMPTY);
@@ -77,17 +77,6 @@ public class LootableBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof LootableBlockEntity lootableBlockEntity) {
             player.openMenu(lootableBlockEntity);
-
-            level.playSound(
-                    null,
-                    pos.getX() + 0.5,
-                    pos.getY() + 0.5,
-                    pos.getZ() + 0.5,
-                    SoundEvents.BARREL_OPEN,
-                    SoundSource.BLOCKS,
-                    1.0F,
-                    1.0F
-            );
         }
 
         return InteractionResult.SUCCESS;
