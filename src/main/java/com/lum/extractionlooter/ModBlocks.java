@@ -70,6 +70,8 @@ public class ModBlocks {
             ModBlockItemIds.LOOTABLE_BLOCK,
             LootableBlock::new,
             BlockBehaviour.Properties.of()
+                    .destroyTime(2.f)
+                    .noLootTable() // doesn't drop anything
     );
 
     public static void initialize(){

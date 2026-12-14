@@ -4,8 +4,12 @@ import com.lum.extractionlooter.ModBlockEntities;
 import com.lum.extractionlooter.block.entity.CounterBlockEntity;
 import com.lum.extractionlooter.block.entity.LootableBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -21,6 +25,28 @@ public class LootableBlock extends BaseEntityBlock {
 
     public LootableBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof LootableBlockEntity lootableBlockEntity) {
+            NonNullList<ItemStack> revealedItems = NonNullList.withSize(
+                    lootableBlockEntity.getContainerSize(),
+                    ItemStack.EMPTY
+            );
+
+            for (int slot = 0; slot < lootableBlockEntity.getContainerSize(); slot++) {
+                ItemStack stack = lootableBlockEntity.getItem(slot);
+                if (!stack.isEmpty() && !stack.is(LootableBlockEntity.UNKNOWN_SLOT)) {
+                    revealedItems.set(slot, stack.copy());
+                }
+                lootableBlockEntity.setItem(slot, ItemStack.EMPTY);
+            }
+
+            Containers.dropContents(level, pos, revealedItems);
+        }
+
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     //region use
@@ -51,6 +77,17 @@ public class LootableBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof LootableBlockEntity lootableBlockEntity) {
             player.openMenu(lootableBlockEntity);
+
+            level.playSound(
+                    null,
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.5,
+                    pos.getZ() + 0.5,
+                    SoundEvents.BARREL_OPEN,
+                    SoundSource.BLOCKS,
+                    1.0F,
+                    1.0F
+            );
         }
 
         return InteractionResult.SUCCESS;
