@@ -12,4 +12,5 @@ public class ModItemIds {
     }
 
     public static final ResourceKey<Item> SUSPICIOUS_SUBSTANCE = create("suspicious_substance");
+    public static final ResourceKey<Item> SWORD_MOD = create("sword_mod");
 }
