@@ -5,12 +5,20 @@ import com.lum.extractionlooter.ModBlockEntities;
 import com.lum.extractionlooter.block.ImplementedContainer;
 import com.lum.extractionlooter.menu.LootableMenu;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.objects.ReferenceLinkedOpenHashSet;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -25,6 +33,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -47,7 +56,7 @@ public class LootableBlockEntity extends BlockEntity implements ImplementedConta
                     Registries.LOOT_TABLE,
                     ExtractionLooter.id("blocks/lootable")
             );
-    private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, new ItemStack(UNKNOWN_SLOT));
+    private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, getNewUnknownSlot());
 
     public LootableBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.LOOTABLE_BLOCK_ENTITY, pos, state);
@@ -116,6 +125,37 @@ public class LootableBlockEntity extends BlockEntity implements ImplementedConta
         }
     }
 
+    public static void grantAdvancement(ServerPlayer player, Identifier advancementId) {
+        MinecraftServer server = player.level().getServer();
+
+        AdvancementHolder holder = server.getAdvancements().get(advancementId);
+        if (holder == null) return;
+
+        AdvancementProgress progress = player.getAdvancements().getOrStartProgress(holder);
+        if (!progress.isDone()) {
+            for (String criterion : progress.getRemainingCriteria()) {
+                player.getAdvancements().award(holder, criterion);
+            }
+        }
+    }
+
+    private ItemStack getNewSlot(Item item)
+    {
+        var slot = new ItemStack(item);
+        slot.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new ReferenceLinkedOpenHashSet<>()));
+        return slot;
+    }
+
+    private ItemStack getNewUnknownSlot()
+    {
+        return getNewSlot(UNKNOWN_SLOT);
+    }
+
+    private ItemStack getNewHintSlot()
+    {
+        return getNewSlot(HINT_SLOT);
+    }
+
     public void onMenuClosed() {
         this.openCount = Math.max(0, this.openCount - 1);
         this.tickCounter = 0;
@@ -123,7 +163,7 @@ public class LootableBlockEntity extends BlockEntity implements ImplementedConta
 
         for (int slot = 0; slot < CONTAINER_SIZE; slot++) {
             if (getItem(slot).is(HINT_SLOT)) {
-                setItem(slot, new ItemStack(UNKNOWN_SLOT));
+                setItem(slot, getNewUnknownSlot());
             }
         }
 
@@ -166,7 +206,7 @@ public class LootableBlockEntity extends BlockEntity implements ImplementedConta
             // hint next slot
             entity.rand = entity.getNextUniqueNumber();
             if (entity.IsRandInRange(entity.rand, CONTAINER_SIZE)){
-                entity.setItem(entity.rand, new ItemStack(HINT_SLOT));
+                entity.setItem(entity.rand, entity.getNewHintSlot());
             }
         }
 
@@ -188,6 +228,10 @@ public class LootableBlockEntity extends BlockEntity implements ImplementedConta
 
                 if (entity.revealedSlots >= CONTAINER_SIZE) {
                     entity.S_playSound(level, blockPos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1.f, 1.f);
+                    entity.S_playSound(level, blockPos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.5f, 1.f);
+
+                    ServerPlayer serverPlayer = (ServerPlayer) PlayerLookup.tracking(entity);
+                    grantAdvancement(serverPlayer, Identifier.fromNamespaceAndPath("extraction-looter", "lootable"));
                 }
             }
         }
@@ -224,7 +268,6 @@ public class LootableBlockEntity extends BlockEntity implements ImplementedConta
         for (int i = min; i <= max; i++) {
             availableSlots.add(i);
         }
-        ExtractionLooter.LOGGER.info("availableSlots contains {} elements.", availableSlots.size());
         Util.shuffle(availableSlots, random);
     }
 
