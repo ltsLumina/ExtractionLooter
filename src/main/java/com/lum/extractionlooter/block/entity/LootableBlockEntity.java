@@ -193,9 +193,11 @@ public class LootableBlockEntity extends BlockEntity implements ImplementedConta
         return Math.round(20.f / REVEALS_PER_SECOND);
     }
     public static void tick(Level level, BlockPos blockPos, BlockState blockState, LootableBlockEntity entity) {
-        if (level.isClientSide()) return;
-        if (!entity.isOpen()) return;
-        if (entity.revealedSlots >= CONTAINER_SIZE) return;
+
+        if (level.isClientSide() ||
+                !entity.isOpen() ||
+                entity.revealedSlots >= CONTAINER_SIZE)
+            return;
 
         entity.tickCounter++;
 
@@ -230,13 +232,17 @@ public class LootableBlockEntity extends BlockEntity implements ImplementedConta
                     entity.S_playSound(level, blockPos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1.f, 1.f);
                     entity.S_playSound(level, blockPos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.5f, 1.f);
 
-                    ServerPlayer serverPlayer = (ServerPlayer) PlayerLookup.tracking(entity);
-                    grantAdvancement(serverPlayer, Identifier.fromNamespaceAndPath("extraction-looter", "lootable"));
+                    for (ServerPlayer player : PlayerLookup.tracking(entity)) {
+                        if (player.containerMenu instanceof LootableMenu) {
+                            grantAdvancement(player, ExtractionLooter.id("lootable"));
+                        }
+                    }
                 }
             }
         }
     }
 
+    // Plays a server-side (multicast) sound at the block's position.
     private void S_playSound(Level level, BlockPos pos, SoundEvent soundEvent, SoundSource soundSource, float volume, float pitch)
     {
         level.playSound(

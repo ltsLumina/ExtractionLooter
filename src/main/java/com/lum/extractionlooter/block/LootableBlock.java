@@ -52,24 +52,6 @@ public class LootableBlock extends BaseEntityBlock {
     //region use
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-
-        //region use
-        if (!(world.getBlockEntity(pos) instanceof LootableBlockEntity lootableBlockEntity)) {
-            return InteractionResult.PASS;
-        }
-
-        if (!player.getItemInHand(hand).isEmpty() && lootableBlockEntity.isEmpty()) {
-            lootableBlockEntity.setItem(0, player.getItemInHand(hand).copy());
-            player.getItemInHand(hand).setCount(0);
-        }
-        //endregion use
-
-        //region place
-        if (!lootableBlockEntity.canPlaceItem(0, stack)) {
-            return InteractionResult.PASS;
-        }
-        //endregion place
-
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
